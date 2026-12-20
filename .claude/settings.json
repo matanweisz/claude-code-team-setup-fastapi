@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(git status)",
+      "Bash(git branch --show-current)",
+      "Bash(git status --short)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git switch -c *)",
+      "Bash(git add *)",
+      "Bash(git commit -m *)",
+      "Bash(uv sync)",
+      "Bash(uv run --directory backend bash scripts/test.sh)",
+      "Bash(uv run bash scripts/lint.sh)",
+      "Bash(uv run bash scripts/format.sh)",
+      "Bash(FASTAPI_ENV=development uv run pytest *)",
+      "Bash(bun install)",
+      "Bash(bun run lint)",
+      "Bash(bun run build)",
+      "Bash(bash scripts/generate-client.sh)",
+      "Bash(bash .claude/hooks/test-hooks.sh)",
+      "Bash(uv run alembic current)",
+      "Bash(uv run alembic heads)",
+      "Bash(uv run alembic revision --autogenerate -m *)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(uv add *)",
+      "Bash(uv remove *)",
+      "Bash(bun add *)",
+      "Bash(bun remove *)",
+      "Bash(uv run bash scripts/prestart.sh)",
+      "Bash(bash scripts/test.sh*)",
+      "Edit(uv.lock)",
+      "Edit(bun.lock)",
+      "Edit(.github/**)",
+      "Edit(compose*.yml)",
+      "Bash(docker compose up -d --wait db mailpit)",
+      "Bash(docker compose ps)",
+      "Bash(docker compose down)",
+      "Bash(uv run alembic upgrade *)",
+      "Bash(uv run alembic downgrade *)",
+      "Bash(uv run alembic stamp *)"
+    ],
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Read(**/id_rsa*)",
+      "Read(**/id_ed25519*)",
+      "Read(**/.pgpass)",
+      "Read(**/.netrc)",
+      "Read(**/credentials.json)",
+      "Edit(.env)",
+      "Edit(.env.*)",
+      "Edit(**/*.pem)",
+      "Edit(**/*.key)",
+      "Bash(cat .env*)",
+      "Bash(source .env*)",
+      "Bash(printenv*)",
+      "Bash(docker compose config*)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "allowUnsandboxedCommands": false,
+    "excludedCommands": [
+      "docker compose up -d --wait db mailpit",
+      "docker compose ps",
+      "docker compose down"
+    ],
+    "filesystem": {
+      "allowWrite": [
+        "~/.cache/uv",
+        "~/.bun/install/cache",
+        "~/.npm"
+      ]
+    },
+    "network": {
+      "allowedDomains": [
+        "pypi.org",
+        "files.pythonhosted.org",
+        "registry.npmjs.org"
+      ],
+      "allowLocalBinding": true
+    }
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard-push.sh"
+          },
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard-destructive.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Read|Edit|Write|Grep|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard-secrets.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard-generated.sh"
+          }
+        ]
+      }
+    ]
+  }
+}

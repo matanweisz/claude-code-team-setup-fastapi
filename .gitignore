@@ -6,3 +6,7 @@ backend/app/frontend/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Claude Code: personal settings and notes stay local
+.claude/settings.local.json
+CLAUDE.local.md
